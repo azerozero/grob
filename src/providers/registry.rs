@@ -990,8 +990,8 @@ mod tests {
         .unwrap();
 
         assert_eq!(registry.list_models().len(), 2);
-        assert!(registry.list_models().contains(&"model-1".to_string()));
-        assert!(registry.list_models().contains(&"model-2".to_string()));
+        assert!(registry.list_models().iter().any(|i| i == "model-1"));
+        assert!(registry.list_models().iter().any(|i| i == "model-2"));
         assert_eq!(registry.list_providers().len(), 2);
     }
 

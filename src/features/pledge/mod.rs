@@ -133,10 +133,10 @@ mod tests {
         filter.apply(&mut req, None, None);
 
         let names = tool_names(&req);
-        assert!(!names.contains(&"bash".to_string()));
-        assert!(names.contains(&"read_file".to_string()));
-        assert!(names.contains(&"grep".to_string()));
-        assert!(!names.contains(&"write_file".to_string()));
+        assert!(!names.iter().any(|i| i == "bash"));
+        assert!(names.iter().any(|i| i == "read_file"));
+        assert!(names.iter().any(|i| i == "grep"));
+        assert!(!names.iter().any(|i| i == "write_file"));
     }
 
     #[test]
@@ -206,10 +206,10 @@ mod tests {
         filter.apply(&mut req, Some("mcp"), None);
 
         let names = tool_names(&req);
-        assert!(!names.contains(&"bash".to_string()));
-        assert!(names.contains(&"read_file".to_string()));
-        assert!(names.contains(&"grep".to_string()));
-        assert!(names.contains(&"list_dir".to_string()));
+        assert!(!names.iter().any(|i| i == "bash"));
+        assert!(names.iter().any(|i| i == "read_file"));
+        assert!(names.iter().any(|i| i == "grep"));
+        assert!(names.iter().any(|i| i == "list_dir"));
     }
 
     #[test]
@@ -269,8 +269,8 @@ mod tests {
         filter.apply(&mut req, None, Some("grob_ci_deploy_token_abc123"));
 
         let names = tool_names(&req);
-        assert!(!names.contains(&"bash".to_string()));
-        assert!(names.contains(&"read_file".to_string()));
+        assert!(!names.iter().any(|i| i == "bash"));
+        assert!(names.iter().any(|i| i == "read_file"));
     }
 
     // ── SLICE 6: configurable profiles + fail-closed ──
@@ -339,10 +339,10 @@ mod tests {
         filter.apply(&mut req, None, None);
 
         let names = tool_names(&req);
-        assert!(names.contains(&"bash".to_string()), "override grants bash");
-        assert!(names.contains(&"read_file".to_string()));
+        assert!(names.iter().any(|i| i == "bash"), "override grants bash");
+        assert!(names.iter().any(|i| i == "read_file"));
         assert!(
-            !names.contains(&"grep".to_string()),
+            !names.iter().any(|i| i == "grep"),
             "grep not in the override"
         );
     }
@@ -401,14 +401,11 @@ default_profile = "does_not_exist"
         filter.apply(&mut req, None, None);
 
         let names = tool_names(&req);
-        assert!(names.contains(&"mcp_search".to_string()), "matches `mcp_*`");
-        assert!(names.contains(&"db_read".to_string()), "matches `*_read`");
-        assert!(names.contains(&"read_file".to_string()), "exact name kept");
-        assert!(
-            !names.contains(&"bash".to_string()),
-            "no pattern/name match"
-        );
-        assert!(!names.contains(&"write_file".to_string()));
+        assert!(names.iter().any(|i| i == "mcp_search"), "matches `mcp_*`");
+        assert!(names.iter().any(|i| i == "db_read"), "matches `*_read`");
+        assert!(names.iter().any(|i| i == "read_file"), "exact name kept");
+        assert!(!names.iter().any(|i| i == "bash"), "no pattern/name match");
+        assert!(!names.iter().any(|i| i == "write_file"));
     }
 
     // FAIL-CLOSED at load: an invalid glob pattern is a startup error.

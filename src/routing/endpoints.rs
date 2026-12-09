@@ -497,7 +497,7 @@ mod tests {
         assert!(
             policy
                 .endpoint_ids
-                .contains(&"openrouter__anthropic-claude-sonnet".to_string()),
+                .iter().any(|i| i == "openrouter__anthropic-claude-sonnet"),
             "tier policies expose provider inventory but keep request-time model resolution separate"
         );
     }

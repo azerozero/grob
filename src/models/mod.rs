@@ -422,6 +422,48 @@ pub fn default_max_tokens(model: &str) -> u32 {
     DEFAULT_MAX_TOKENS
 }
 
+/// Router decision result
+#[derive(Debug, Clone)]
+pub struct RouteDecision {
+    /// Resolved model name to dispatch the request to.
+    pub model_name: String,
+    /// Classification of how the route was determined.
+    pub route_type: RouteType,
+    /// Prompt-rule pattern that matched, if any.
+    pub matched_prompt: Option<String>,
+    /// Heuristic complexity tier (trivial / medium / complex).
+    ///
+    /// `None` when scoring is not configured or was overridden by a hint.
+    pub complexity_tier: Option<crate::routing::classify::ComplexityTier>,
+}
+
+/// Type of routing decision
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RouteType {
+    /// Routed to a web-search-capable model.
+    WebSearch,
+    /// Matched an explicit regex prompt rule from config.
+    PromptRule,
+    /// Routed to a model with extended thinking enabled.
+    Think,
+    /// Routed to a low-cost model for background tasks.
+    Background,
+    /// Fell through to the default model.
+    Default,
+}
+
+impl std::fmt::Display for RouteType {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            RouteType::WebSearch => write!(f, "web-search"),
+            RouteType::PromptRule => write!(f, "prompt-rule"),
+            RouteType::Think => write!(f, "think"),
+            RouteType::Background => write!(f, "background"),
+            RouteType::Default => write!(f, "default"),
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -469,47 +511,5 @@ mod tests {
         assert_eq!(default_max_tokens("codex-mini"), 16384);
         // Unknown model gets safe fallback
         assert_eq!(default_max_tokens("some-unknown-model"), 8192);
-    }
-}
-
-/// Router decision result
-#[derive(Debug, Clone)]
-pub struct RouteDecision {
-    /// Resolved model name to dispatch the request to.
-    pub model_name: String,
-    /// Classification of how the route was determined.
-    pub route_type: RouteType,
-    /// Prompt-rule pattern that matched, if any.
-    pub matched_prompt: Option<String>,
-    /// Heuristic complexity tier (trivial / medium / complex).
-    ///
-    /// `None` when scoring is not configured or was overridden by a hint.
-    pub complexity_tier: Option<crate::routing::classify::ComplexityTier>,
-}
-
-/// Type of routing decision
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum RouteType {
-    /// Routed to a web-search-capable model.
-    WebSearch,
-    /// Matched an explicit regex prompt rule from config.
-    PromptRule,
-    /// Routed to a model with extended thinking enabled.
-    Think,
-    /// Routed to a low-cost model for background tasks.
-    Background,
-    /// Fell through to the default model.
-    Default,
-}
-
-impl std::fmt::Display for RouteType {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            RouteType::WebSearch => write!(f, "web-search"),
-            RouteType::PromptRule => write!(f, "prompt-rule"),
-            RouteType::Think => write!(f, "think"),
-            RouteType::Background => write!(f, "background"),
-            RouteType::Default => write!(f, "default"),
-        }
     }
 }

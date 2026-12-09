@@ -1253,11 +1253,11 @@ actual_model = "alpha"
 
     let received = seen.lock().unwrap().clone();
     assert!(
-        received.contains(&"good_tool".to_string()),
+        received.iter().any(|i| i == "good_tool"),
         "the well-formed tool must reach the provider"
     );
     assert!(
-        !received.contains(&"bad_tool".to_string()),
+        !received.iter().any(|i| i == "bad_tool"),
         "the malformed tool must be stripped before the provider; got {received:?}"
     );
 }

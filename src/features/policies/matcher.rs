@@ -504,9 +504,9 @@ port = 13456
 
         let le = result.log_export.unwrap();
         let recipients = le.recipients.unwrap();
-        assert!(recipients.contains(&"alice".to_string()));
-        assert!(recipients.contains(&"bob".to_string()));
-        assert!(recipients.contains(&"charlie".to_string()));
+        assert!(recipients.iter().any(|i| i == "alice"));
+        assert!(recipients.iter().any(|i| i == "bob"));
+        assert!(recipients.iter().any(|i| i == "charlie"));
         assert_eq!(recipients.len(), 3);
     }
 }
