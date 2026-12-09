@@ -54,6 +54,12 @@
       "matchPackageNames": ["opentelemetry", "opentelemetry_sdk", "opentelemetry-otlp", "opentelemetry-appender-tracing", "tracing-opentelemetry"],
       "groupName": "OpenTelemetry stack",
       "automerge": false
+    },
+    {
+      "description": "Hold axum-server on 0.8: rustls-acme 0.15 (latest) implements Accept for axum-server 0.8 only. Lift when rustls-acme moves to 0.9.",
+      "matchManagers": ["cargo"],
+      "matchPackageNames": ["axum-server"],
+      "allowedVersions": "<0.9"
     }
   ],
   "cargo": {
