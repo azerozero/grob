@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.36.130](https://github.com/azerozero/grob/compare/v0.36.129...v0.36.130) - 2026-12-09
+
+### Fixed
+
+- *(deps)* clear RustSec advisories (age 0.13, chrono → jiff) ([#691](https://github.com/azerozero/grob/pull/691))
+
+### Other
+
+- *(clippy)* fix lints from upcoming beta and nightly toolchains ([#693](https://github.com/azerozero/grob/pull/693))
+- *(renovate)* hold axum-server on 0.8 until rustls-acme supports 0.9 ([#692](https://github.com/azerozero/grob/pull/692))
+- *(deps)* update github actions updates ([#671](https://github.com/azerozero/grob/pull/671))
+- *(deps)* update cargo patch updates ([#670](https://github.com/azerozero/grob/pull/670))
+- *(deps)* update docker.io/grafana/otel-lgtm docker tag to v0.40.0 ([#668](https://github.com/azerozero/grob/pull/668))
+
 ## [0.36.129](https://github.com/azerozero/grob/compare/v0.36.128...v0.36.129) - 2026-10-28
 
 ### Fixed
