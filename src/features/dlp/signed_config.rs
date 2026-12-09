@@ -153,7 +153,7 @@ fn apply_config(
     hot.url_whitelist = new_whitelist;
     hot.url_blacklist = new_blacklist;
     hot.injection_custom_patterns = new_injection_patterns;
-    hot.last_loaded = chrono::Utc::now();
+    hot.last_loaded = jiff::Timestamp::now();
 
     Ok(())
 }

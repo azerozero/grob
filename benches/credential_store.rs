@@ -40,7 +40,7 @@ fn bench_store(c: &mut Criterion) {
         b.iter_batched(
             || {
                 let mut stale = record.clone();
-                stale.observed_at = chrono::Utc::now().timestamp() - 1;
+                stale.observed_at = jiff::Timestamp::now().as_second() - 1;
                 store.credential_publish(stale, None).unwrap();
             },
             |()| black_box(store.credential_read("bench", "bench").unwrap()),

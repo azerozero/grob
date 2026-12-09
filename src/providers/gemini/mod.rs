@@ -225,7 +225,10 @@ impl GeminiProvider {
         let code_assist_request = CodeAssistRequest {
             model: request.model.clone(),
             project: project_id,
-            user_prompt_id: Some(format!("gemini-{}", chrono::Utc::now().timestamp_millis())),
+            user_prompt_id: Some(format!(
+                "gemini-{}",
+                jiff::Timestamp::now().as_millisecond()
+            )),
             request: CodeAssistInnerRequest {
                 contents: gemini_request.contents,
                 system_instruction: gemini_request.system_instruction,

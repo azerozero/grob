@@ -3,7 +3,7 @@
 use crate::auth::virtual_keys::{generate_key, VirtualKeyRecord};
 use crate::cli;
 use crate::storage::GrobStore;
-use chrono::{Duration, Utc};
+use jiff::{SignedDuration, Timestamp};
 use uuid::Uuid;
 
 /// Creates a new virtual API key in the shared encrypted store.
@@ -63,13 +63,14 @@ fn create_local(
 
     let (full_key, key_hash) = generate_key();
     let prefix = full_key[..12].to_string();
-    let now = Utc::now();
+    let now = Timestamp::now();
 
     let expires_at = match expires_in_days {
         Some(days) => match i64::try_from(days)
             .ok()
-            .and_then(Duration::try_days)
-            .and_then(|duration| now.checked_add_signed(duration))
+            .and_then(|days| days.checked_mul(86_400))
+            .map(SignedDuration::from_secs)
+            .and_then(|duration| now.checked_add(duration).ok())
         {
             Some(expiry) => Some(expiry),
             None => {
@@ -117,7 +118,7 @@ fn create_local(
         println!("  Rate:     {r} req/s");
     }
     if let Some(exp) = expires_at {
-        println!("  Expires:  {}", exp.format("%Y-%m-%d %H:%M UTC"));
+        println!("  Expires:  {}", exp.strftime("%Y-%m-%d %H:%M UTC"));
     }
     println!();
     println!("  Key: {full_key}");
@@ -166,7 +167,7 @@ fn list_local(json: bool) {
             k.prefix,
             truncate(&k.tenant_id, 10),
             if k.revoked { "yes" } else { "no" },
-            k.created_at.format("%Y-%m-%d"),
+            k.created_at.strftime("%Y-%m-%d"),
         );
     }
 

@@ -39,7 +39,7 @@ The slice is compiled out unless `--features media` is passed, and inert unless 
 
 ## Depends on
 
-- `base64` for inline payloads, `serde`/`serde_json` for the journal, `chrono` for timestamps, `anyhow` for journal I/O.
+- `base64` for inline payloads, `serde`/`serde_json` for the journal, `jiff` for timestamps, `anyhow` for journal I/O.
 - `crate::models::ImageSource` to build a `MediaRef`.
 
 No image decoding library, no network, no async.

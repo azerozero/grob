@@ -78,7 +78,7 @@ impl GrobStore {
         model: &str,
         agent: Option<&str>,
     ) {
-        let ts = chrono::Utc::now().to_rfc3339();
+        let ts = crate::shared::log_time::rfc3339(jiff::Timestamp::now());
 
         // Update in-memory global cache. Tenant-tagged events historically
         // also accumulated here; that is now suppressed so a per-tenant

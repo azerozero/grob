@@ -40,7 +40,8 @@ mod tests {
             claims: crate::auth::jwt::GrobClaims {
                 sub: "user-123".to_string(),
                 tenant: None,
-                exp: (chrono::Utc::now() + chrono::Duration::hours(1)).timestamp() as u64,
+                exp: (jiff::Timestamp::now() + jiff::SignedDuration::from_hours(1)).as_second()
+                    as u64,
                 iss: None,
                 aud: None,
                 ..Default::default()

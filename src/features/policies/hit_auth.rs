@@ -124,7 +124,7 @@ impl HitAuthorization {
     /// Creates a new authorization entry, chained to the previous one.
     pub fn new(params: HitAuthParams) -> Self {
         let tool_input_hash = hex::encode(Sha256::digest(params.tool_input.as_bytes()));
-        let timestamp = chrono::Utc::now().to_rfc3339();
+        let timestamp = crate::shared::log_time::rfc3339(jiff::Timestamp::now());
 
         let mut entry = Self {
             request_id: params.request_id,

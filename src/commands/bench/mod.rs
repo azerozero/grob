@@ -168,7 +168,7 @@ pub async fn cmd_bench(
     let (auth_token, auth_key_hash) = if with_auth {
         let store = GrobStore::open(&GrobStore::default_path())?;
         let (full_key, key_hash) = generate_key();
-        let now = chrono::Utc::now();
+        let now = jiff::Timestamp::now();
         let record = VirtualKeyRecord {
             id: uuid::Uuid::new_v4(),
             name: "bench-ephemeral".to_string(),
@@ -180,7 +180,7 @@ pub async fn cmd_bench(
             allowed_models: None,
             allowed_providers: Vec::new(),
             created_at: now,
-            expires_at: Some(now + chrono::Duration::hours(1)),
+            expires_at: Some(now + jiff::SignedDuration::from_hours(1)),
             revoked: false,
             last_used_at: None,
         };

@@ -36,7 +36,7 @@ not duplicate plumbing or accidentally re-implement OS-level primitives.
 - `crate::cli` — `TracingConfig`, `format_base_url`.
 - `crate::storage::encrypt::StorageCipher` — Trace file encryption.
 - `crate::models`, `crate::providers` — Trace entry shapes.
-- `chrono`, `reqwest`, `serde`, `tokio`, `tracing`, `uuid`, `rustls-acme`, `nix`.
+- `jiff`, `reqwest`, `serde`, `tokio`, `tracing`, `uuid`, `rustls-acme`, `nix`.
 
 ## Non-goals
 

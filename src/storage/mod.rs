@@ -210,7 +210,7 @@ mod tests {
     use super::*;
     use crate::auth::token_store::OAuthToken;
     use crate::auth::virtual_keys::VirtualKeyRecord;
-    use chrono::Utc;
+    use jiff::Timestamp;
     use secrecy::{ExposeSecret, SecretString};
 
     #[test]
@@ -242,7 +242,7 @@ mod tests {
             provider_id: "test-provider".to_string(),
             access_token: SecretString::from("access-123".to_string()),
             refresh_token: SecretString::from("refresh-456".to_string()),
-            expires_at: Utc::now() + chrono::Duration::hours(1),
+            expires_at: Timestamp::now() + jiff::SignedDuration::from_hours(1),
             enterprise_url: None,
             project_id: None,
             needs_reauth: None,
@@ -313,7 +313,7 @@ mod tests {
             rate_limit_rps: Some(10),
             allowed_models: Some(vec!["claude-sonnet".to_string()]),
             allowed_providers: vec!["anthropic".to_string()],
-            created_at: Utc::now(),
+            created_at: Timestamp::now(),
             expires_at: None,
             revoked: false,
             last_used_at: None,
@@ -347,7 +347,7 @@ mod tests {
                 rate_limit_rps: None,
                 allowed_models: None,
                 allowed_providers: Vec::new(),
-                created_at: Utc::now(),
+                created_at: Timestamp::now(),
                 expires_at: None,
                 revoked: false,
                 last_used_at: None,
@@ -377,7 +377,7 @@ mod tests {
             rate_limit_rps: None,
             allowed_models: None,
             allowed_providers: Vec::new(),
-            created_at: Utc::now(),
+            created_at: Timestamp::now(),
             expires_at: None,
             revoked: false,
             last_used_at: None,
@@ -412,7 +412,7 @@ mod tests {
             rate_limit_rps: None,
             allowed_models: None,
             allowed_providers: Vec::new(),
-            created_at: Utc::now(),
+            created_at: Timestamp::now(),
             expires_at: None,
             revoked: false,
             last_used_at: None,

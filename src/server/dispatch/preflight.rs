@@ -144,7 +144,7 @@ fn scan_dlp_input(
                 action: "block".into(),
                 rule_type: block_rule_type.into(),
                 detail: block_detail,
-                timestamp: chrono::Utc::now(),
+                timestamp: jiff::Timestamp::now(),
             });
 
             let had_injection = matches!(

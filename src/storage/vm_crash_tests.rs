@@ -2,7 +2,7 @@
 
 use super::{credential_tests::key, process_tests::checkpoint, GrobStore};
 use crate::auth::token_store::OAuthToken;
-use chrono::Utc;
+use jiff::Timestamp;
 use secrecy::{ExposeSecret, SecretString};
 use std::{io::Write, path::Path};
 
@@ -11,7 +11,7 @@ fn token() -> OAuthToken {
         provider_id: "provider".into(),
         access_token: SecretString::from("synthetic-access"),
         refresh_token: SecretString::from("synthetic-refresh"),
-        expires_at: Utc::now() + chrono::Duration::hours(1),
+        expires_at: Timestamp::now() + jiff::SignedDuration::from_hours(1),
         enterprise_url: None,
         project_id: None,
         needs_reauth: None,

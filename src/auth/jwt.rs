@@ -454,7 +454,7 @@ mod tests {
         let claims = GrobClaims {
             sub: "user-123".to_string(),
             tenant: None,
-            exp: (chrono::Utc::now() + chrono::Duration::hours(1)).timestamp() as u64,
+            exp: (jiff::Timestamp::now() + jiff::SignedDuration::from_hours(1)).as_second() as u64,
             iss: None,
             aud: None,
             ..Default::default()
@@ -477,7 +477,7 @@ mod tests {
         let claims = GrobClaims {
             sub: "user-123".to_string(),
             tenant: Some("org-456".to_string()),
-            exp: (chrono::Utc::now() + chrono::Duration::hours(1)).timestamp() as u64,
+            exp: (jiff::Timestamp::now() + jiff::SignedDuration::from_hours(1)).as_second() as u64,
             iss: None,
             aud: None,
             ..Default::default()
@@ -499,7 +499,7 @@ mod tests {
         let claims = GrobClaims {
             sub: "user-123".to_string(),
             tenant: None,
-            exp: (chrono::Utc::now() - chrono::Duration::hours(1)).timestamp() as u64,
+            exp: (jiff::Timestamp::now() - jiff::SignedDuration::from_hours(1)).as_second() as u64,
             iss: None,
             aud: None,
             ..Default::default()
@@ -521,7 +521,7 @@ mod tests {
         let claims = GrobClaims {
             sub: "user-123".to_string(),
             tenant: None,
-            exp: (chrono::Utc::now() + chrono::Duration::hours(1)).timestamp() as u64,
+            exp: (jiff::Timestamp::now() + jiff::SignedDuration::from_hours(1)).as_second() as u64,
             iss: None,
             aud: None,
             ..Default::default()
@@ -545,7 +545,7 @@ mod tests {
         let claims = GrobClaims {
             sub: "user-123".to_string(),
             tenant: None,
-            exp: (chrono::Utc::now() + chrono::Duration::hours(1)).timestamp() as u64,
+            exp: (jiff::Timestamp::now() + jiff::SignedDuration::from_hours(1)).as_second() as u64,
             iss: Some("grob-auth".to_string()),
             aud: None,
             ..Default::default()
@@ -566,7 +566,7 @@ mod tests {
         GrobClaims {
             sub: sub.to_string(),
             tenant: None,
-            exp: (chrono::Utc::now() + chrono::Duration::hours(1)).timestamp() as u64,
+            exp: (jiff::Timestamp::now() + jiff::SignedDuration::from_hours(1)).as_second() as u64,
             iss: None,
             aud: None,
             ..Default::default()
@@ -712,7 +712,7 @@ mod tests {
 
         let claims = GrobClaims {
             sub: "user-123".to_string(),
-            exp: (chrono::Utc::now() + chrono::Duration::hours(1)).timestamp() as u64,
+            exp: (jiff::Timestamp::now() + jiff::SignedDuration::from_hours(1)).as_second() as u64,
             azp: Some("batch-indexer".to_string()),
             ..Default::default()
         };

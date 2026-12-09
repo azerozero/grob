@@ -849,7 +849,7 @@ pub(crate) fn emit_tee_attestation(
     };
     use crate::security::audit_log::{AuditEntry, AuditEvent, Classification};
     let entry = AuditEntry {
-        timestamp: chrono::Utc::now(),
+        timestamp: jiff::Timestamp::now(),
         event_id: uuid::Uuid::new_v4().to_string(),
         tenant_id: "system".to_string(),
         user_id: None,

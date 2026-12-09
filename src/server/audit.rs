@@ -134,7 +134,7 @@ impl AuditEntryBuilder {
         // jumped to its trace in Tempo (no-op / None when OTel is off).
         let (trace_id, span_id) = crate::security::audit_log::current_trace_ids();
         AuditEntry {
-            timestamp: chrono::Utc::now(),
+            timestamp: jiff::Timestamp::now(),
             event_id: uuid::Uuid::new_v4().to_string(),
             tenant_id: self.tenant_id,
             user_id: None,
