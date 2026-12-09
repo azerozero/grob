@@ -4,21 +4,63 @@ on:
   push:
     branches: [main]
 
-permissions:
-  contents: write
-  pull-requests: write
+# The update runs under the GitHub App token below; GITHUB_TOKEN needs nothing.
+permissions: {}
+
+concurrency:
+  group: auto-update-branch
+  cancel-in-progress: true
 
 jobs:
   update-prs:
+    if: github.repository == 'azerozero/grob'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
+      # NOTE: A push made with GITHUB_TOKEN does not trigger workflows, so the
+      # PR's required checks would never rerun and auto-merge would stall. An
+      # App installation token does trigger them.
+      - name: Create repository-scoped token
+        id: app-token
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        with:
+          client-id: ${{ vars.RENOVATE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RENOVATE_APP_PRIVATE_KEY }}
+          owner: azerozero
+          repositories: grob
+
       - name: Update BEHIND PRs with auto-merge
+        shell: bash
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          # No checkout in this job: tell gh which repository to target.
+          GH_REPO: ${{ github.repository }}
         run: |
-          gh pr list --base main --state open --json number,autoMergeRequest,mergeStateStatus \
-            --jq '.[] | select(.autoMergeRequest != null) | select(.mergeStateStatus=="BEHIND") | .number' \
+          set -euo pipefail
+
+          list_auto_merge_prs() {
+            gh pr list --base main --state open --limit 100 \
+              --json number,autoMergeRequest,mergeStateStatus \
+              --jq '.[] | select(.autoMergeRequest != null) | "\(.number) \(.mergeStateStatus)"'
+          }
+
+          # GitHub recomputes mergeStateStatus lazily after a push to main, so
+          # PRs report UNKNOWN for a while before settling on BEHIND. Wait up
+          # to two minutes for every auto-merge PR to settle.
+          prs=""
+          for _ in $(seq 1 12); do
+            prs="$(list_auto_merge_prs)"
+            grep -q ' UNKNOWN$' <<<"${prs}" || break
+            sleep 10
+          done
+          echo "Auto-merge PRs (number state):"
+          echo "${prs:-none}"
+
+          # A PR still UNKNOWN after the wait is tried anyway: update-branch
+          # fails harmlessly when the branch is already up to date.
+          awk '$2 == "BEHIND" || $2 == "UNKNOWN" { print $1 }' <<<"${prs}" \
             | while read -r pr; do
                 echo "Updating PR #${pr}"
-                gh pr update-branch "${pr}" || echo "Skip PR #${pr}"
+                gh pr update-branch "${pr}" \
+                  || echo "::warning::Could not update PR #${pr}"
               done
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
