@@ -1,5 +1,5 @@
 use super::config::DomainMatchMode;
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use regex::Regex;
 use std::sync::{Arc, RwLock};
 
@@ -15,7 +15,7 @@ pub struct HotConfig {
     /// Hot-loaded custom injection regex patterns.
     pub injection_custom_patterns: Vec<Regex>,
     /// Timestamp of the last successful reload.
-    pub last_loaded: DateTime<Utc>,
+    pub last_loaded: Timestamp,
     /// SHA-256 of the source content; skip reload if unchanged.
     pub source_hash: String,
 }
@@ -26,7 +26,7 @@ impl Default for HotConfig {
             url_whitelist: Vec::new(),
             url_blacklist: Vec::new(),
             injection_custom_patterns: Vec::new(),
-            last_loaded: Utc::now(),
+            last_loaded: Timestamp::now(),
             source_hash: String::new(),
         }
     }
@@ -127,7 +127,7 @@ pub fn build_initial_hot_config(
         url_whitelist,
         url_blacklist,
         injection_custom_patterns,
-        last_loaded: Utc::now(),
+        last_loaded: Timestamp::now(),
         source_hash: String::new(),
     }))
 }

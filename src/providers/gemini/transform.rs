@@ -278,7 +278,7 @@ pub(super) fn transform_response(
     };
 
     Ok(ProviderResponse {
-        id: format!("gemini-{}", chrono::Utc::now().timestamp_millis()),
+        id: format!("gemini-{}", jiff::Timestamp::now().as_millisecond()),
         r#type: "message".to_string(),
         role: "assistant".to_string(),
         content,

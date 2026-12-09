@@ -152,7 +152,7 @@ pub struct ToolSpikeDetector {
     config: ToolSpikeConfig,
     rings: Mutex<HashMap<String, BucketRing>>,
     /// Monotonic origin used to derive the current "second" without
-    /// pulling `chrono` into the hot path.
+    /// pulling `jiff` into the hot path.
     epoch: Instant,
 }
 

@@ -246,7 +246,7 @@ pub struct AppState {
     /// Counts active requests, streaming bodies and pending accounting for graceful drain.
     pub active_requests: std::sync::atomic::AtomicU64,
     /// Server start time (for health/upgrade coordination)
-    pub started_at: chrono::DateTime<chrono::Utc>,
+    pub started_at: jiff::Timestamp,
     /// TCP port the OAuth callback server actually bound to.
     ///
     /// The configured `server.oauth_callback_port` is the preferred port; the
@@ -352,7 +352,7 @@ pub(crate) fn test_app_state_with_source(
         grob_store,
         config_source,
         active_requests: std::sync::atomic::AtomicU64::new(0),
-        started_at: chrono::Utc::now(),
+        started_at: jiff::Timestamp::now(),
         actual_oauth_callback_port: std::sync::atomic::AtomicU16::new(0),
         event_bus: crate::features::watch::EventBus::new(),
         log_exporter: None,
@@ -492,7 +492,7 @@ pub async fn start_server(
         grob_store,
         config_source,
         active_requests: std::sync::atomic::AtomicU64::new(0),
-        started_at: chrono::Utc::now(),
+        started_at: jiff::Timestamp::now(),
         actual_oauth_callback_port: std::sync::atomic::AtomicU16::new(0),
         event_bus,
         log_exporter,
@@ -1021,7 +1021,7 @@ actual_model = "alpha"
         let app = build_app_router(&state.snapshot().config.clone(), state);
 
         // Same `sub`, different `exp` → same tenant, different credential string.
-        let now = chrono::Utc::now().timestamp() as u64;
+        let now = jiff::Timestamp::now().as_second() as u64;
         let token_a = sign_token("same-user", now + 3600);
         let token_b = sign_token("same-user", now + 3607);
         assert_ne!(token_a, token_b, "the two tokens must differ byte-wise");

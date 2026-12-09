@@ -1,6 +1,6 @@
 //! Event types broadcast by the live event bus.
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 
 /// Events emitted by the dispatch pipeline for live observation.
@@ -20,7 +20,7 @@ pub enum WatchEvent {
         /// Routing classification (think, websearch, background, default).
         route_type: String,
         /// When the request was received.
-        timestamp: DateTime<Utc>,
+        timestamp: Timestamp,
     },
     /// A request completed successfully.
     RequestEnd {
@@ -37,7 +37,7 @@ pub enum WatchEvent {
         /// Estimated cost in USD.
         cost_usd: f64,
         /// When the response completed.
-        timestamp: DateTime<Utc>,
+        timestamp: Timestamp,
     },
     /// A request failed at a provider.
     RequestError {
@@ -50,7 +50,7 @@ pub enum WatchEvent {
         /// Human-readable error description.
         error: String,
         /// When the error occurred.
-        timestamp: DateTime<Utc>,
+        timestamp: Timestamp,
     },
     /// DLP engine took action on a request or response.
     DlpAction {
@@ -65,7 +65,7 @@ pub enum WatchEvent {
         /// Human-readable detail about what was detected.
         detail: String,
         /// When the action was taken.
-        timestamp: DateTime<Utc>,
+        timestamp: Timestamp,
     },
     /// A provider failover occurred.
     Fallback {
@@ -78,7 +78,7 @@ pub enum WatchEvent {
         /// Why the failover happened.
         reason: String,
         /// When the failover occurred.
-        timestamp: DateTime<Utc>,
+        timestamp: Timestamp,
     },
     /// Circuit breaker state changed.
     CircuitBreaker {
@@ -87,7 +87,7 @@ pub enum WatchEvent {
         /// New state (closed, open, half_open).
         state: String,
         /// When the state change occurred.
-        timestamp: DateTime<Utc>,
+        timestamp: Timestamp,
     },
     /// Provider health snapshot (emitted periodically).
     ProviderHealth {
@@ -100,7 +100,7 @@ pub enum WatchEvent {
         /// Total requests served by this provider.
         requests_total: u64,
         /// When this snapshot was taken.
-        timestamp: DateTime<Utc>,
+        timestamp: Timestamp,
     },
     /// HIT system requests human approval for a tool_use action.
     HitApprovalRequest {
@@ -115,7 +115,7 @@ pub enum WatchEvent {
         /// Webhook URL to notify (present when auth_method is "webhook").
         webhook_url: Option<String>,
         /// When the approval was requested.
-        timestamp: DateTime<Utc>,
+        timestamp: Timestamp,
     },
     /// HIT policy detected a dangerous pattern in LLM response text.
     HitFlaggedContent {
@@ -126,7 +126,7 @@ pub enum WatchEvent {
         /// The portion of text that triggered the match.
         matched_text: String,
         /// When the match was detected.
-        timestamp: DateTime<Utc>,
+        timestamp: Timestamp,
     },
     /// HIT approval decision received.
     HitApprovalResponse {
@@ -137,7 +137,7 @@ pub enum WatchEvent {
         /// Whether the tool was approved.
         approved: bool,
         /// When the decision was received.
-        timestamp: DateTime<Utc>,
+        timestamp: Timestamp,
     },
 }
 

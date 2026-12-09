@@ -12,6 +12,10 @@ use std::io::Write;
 /// - [`EncryptError::NoRecipients`] if `recipient_keys` is empty.
 /// - [`EncryptError::InvalidRecipient`] if a key cannot be parsed as an X25519 recipient.
 /// - [`EncryptError::Encryption`] if age encryption or stream writing fails.
+// NOTE: age 0.13 deprecates classic X25519 recipients in favour of age::pq.
+// Operators already configure `age1…` keys, so we keep accepting them.
+// TODO: Accept age::pq recipients alongside X25519.
+#[allow(deprecated)]
 pub fn encrypt_for_recipients(
     content: &str,
     recipient_keys: &[String],
@@ -92,6 +96,8 @@ pub enum EncryptError {
 mod tests {
     use super::*;
 
+    // NOTE: Tests the classic X25519 path that production still accepts.
+    #[allow(deprecated)]
     fn generate_keypair() -> (age::x25519::Identity, String) {
         let identity = age::x25519::Identity::generate();
         let pubkey = identity.to_public().to_string();

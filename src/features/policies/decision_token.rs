@@ -154,7 +154,7 @@ pub struct AgentVisibleToken {
 impl DecisionToken {
     /// Creates a new decision token signed with the policy key.
     pub fn new(token_id: String, claims: DecisionClaims) -> Self {
-        let issued_at = chrono::Utc::now().to_rfc3339();
+        let issued_at = crate::shared::log_time::rfc3339(jiff::Timestamp::now());
         let mut token = Self {
             token_id,
             token_type: TokenType::Decision,
@@ -227,8 +227,8 @@ impl DecisionToken {
         let Some(raw) = self.claims.expires_at.as_deref() else {
             return false;
         };
-        match chrono::DateTime::parse_from_rfc3339(raw) {
-            Ok(deadline) => chrono::Utc::now() >= deadline.with_timezone(&chrono::Utc),
+        match raw.parse::<jiff::Timestamp>() {
+            Ok(deadline) => jiff::Timestamp::now() >= deadline,
             Err(_) => true,
         }
     }
@@ -530,7 +530,9 @@ mod expiry_and_audience_tests {
 
     #[test]
     fn future_expiry_is_accepted() {
-        let later = (chrono::Utc::now() + chrono::Duration::hours(1)).to_rfc3339();
+        let later = crate::shared::log_time::rfc3339(
+            jiff::Timestamp::now() + jiff::SignedDuration::from_hours(1),
+        );
         let token = DecisionToken::new("t".into(), claims("w-*", Some(&later)));
         assert!(!token.is_expired());
         assert_eq!(route_by_decision_token(&token), BackendTarget::Real);

@@ -2,7 +2,7 @@
 
 use super::GrobStore;
 use crate::auth::{token_store::OAuthToken, OAuthClient, OAuthConfig, TokenStore};
-use chrono::Utc;
+use jiff::Timestamp;
 use secrecy::{ExposeSecret, SecretString};
 use std::{path::Path, process::Command, sync::Arc, time::Duration};
 
@@ -30,7 +30,7 @@ fn token(value: &str) -> OAuthToken {
         provider_id: "provider".into(),
         access_token: SecretString::from(value),
         refresh_token: SecretString::from("synthetic-refresh"),
-        expires_at: Utc::now() - chrono::Duration::minutes(1),
+        expires_at: Timestamp::now() - jiff::SignedDuration::from_mins(1),
         enterprise_url: None,
         project_id: None,
         needs_reauth: None,

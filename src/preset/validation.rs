@@ -468,7 +468,7 @@ mod tests {
                 provider_id: "test-oauth-provider".to_string(),
                 access_token: SecretString::from("access".to_string()),
                 refresh_token: SecretString::from("refresh".to_string()),
-                expires_at: chrono::Utc::now() + chrono::Duration::hours(1),
+                expires_at: jiff::Timestamp::now() + jiff::SignedDuration::from_hours(1),
                 enterprise_url: None,
                 project_id: None,
                 needs_reauth: None,

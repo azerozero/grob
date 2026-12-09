@@ -239,7 +239,7 @@ pub async fn oauth_exchange(
         success: true,
         message: "OAuth authentication successful! Token saved.".to_string(),
         provider_id: req.provider_id,
-        expires_at: token.expires_at.to_rfc3339(),
+        expires_at: crate::shared::log_time::rfc3339(token.expires_at),
     }))
 }
 
@@ -253,7 +253,7 @@ pub async fn oauth_list_tokens(
         .into_values()
         .map(|token| TokenInfo {
             provider_id: token.provider_id.clone(),
-            expires_at: token.expires_at.to_rfc3339(),
+            expires_at: crate::shared::log_time::rfc3339(token.expires_at),
             is_expired: token.is_expired(),
             needs_refresh: token.needs_refresh(),
         })
@@ -324,7 +324,7 @@ pub async fn oauth_refresh_token(
         success: true,
         message: "Token refreshed successfully".to_string(),
         provider_id: req.provider_id,
-        expires_at: token.expires_at.to_rfc3339(),
+        expires_at: crate::shared::log_time::rfc3339(token.expires_at),
     }))
 }
 

@@ -73,7 +73,7 @@ fn build_audit_entry(
     classification: Classification,
 ) -> AuditEntry {
     AuditEntry {
-        timestamp: chrono::Utc::now(),
+        timestamp: jiff::Timestamp::now(),
         event_id: uuid::Uuid::new_v4().to_string(),
         tenant_id,
         user_id: None,

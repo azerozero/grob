@@ -3,7 +3,7 @@
 //! Generates `grob_`-prefixed keys, stores SHA-256 hashes, and provides
 //! per-key budget, rate-limit, and model-allowlist enforcement.
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use rand::RngExt;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -35,13 +35,13 @@ pub struct VirtualKeyRecord {
     #[serde(default)]
     pub allowed_providers: Vec<String>,
     /// Timestamp when the key was created.
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
     /// Optional expiration timestamp.
-    pub expires_at: Option<DateTime<Utc>>,
+    pub expires_at: Option<Timestamp>,
     /// Whether the key has been revoked.
     pub revoked: bool,
     /// Timestamp of the most recent request authenticated with this key.
-    pub last_used_at: Option<DateTime<Utc>>,
+    pub last_used_at: Option<Timestamp>,
 }
 
 /// Lightweight context attached to request extensions after authentication.
@@ -139,7 +139,7 @@ mod tests {
             rate_limit_rps: Some(100),
             allowed_models: Some(vec!["claude-sonnet".to_string()]),
             allowed_providers: Vec::new(),
-            created_at: Utc::now(),
+            created_at: Timestamp::now(),
             expires_at: None,
             revoked: false,
             last_used_at: None,

@@ -223,9 +223,11 @@ async fn read_vault(
     let expires_at = if metadata.deletion_time.is_empty() {
         None
     } else {
-        let expiry = chrono::DateTime::parse_from_rfc3339(&metadata.deletion_time)
+        let expiry = metadata
+            .deletion_time
+            .parse::<jiff::Timestamp>()
             .map_err(|_| CredentialError::Denied)?
-            .timestamp();
+            .as_second();
         if expiry <= super::now() {
             return Err(CredentialError::Denied);
         }

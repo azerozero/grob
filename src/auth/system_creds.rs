@@ -18,7 +18,7 @@
 
 use anyhow::{anyhow, Context, Result};
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine as _};
-use chrono::{DateTime, TimeZone, Utc};
+use jiff::Timestamp;
 use secrecy::SecretString;
 
 use crate::auth::token_store::{OAuthToken, TokenStore};
@@ -111,7 +111,8 @@ fn parse_codex_payload(provider_id: &str, raw: &str) -> Result<OAuthToken> {
         .get("refresh_token")
         .and_then(|v| v.as_str())
         .context("Codex auth.json missing tokens.refresh_token")?;
-    let expires_at = jwt_expiry(access).unwrap_or_else(|| Utc::now() + chrono::Duration::hours(1));
+    let expires_at = jwt_expiry(access)
+        .unwrap_or_else(|| Timestamp::now() + jiff::SignedDuration::from_hours(1));
     Ok(OAuthToken {
         provider_id: provider_id.to_string(),
         access_token: SecretString::from(access.to_string()),
@@ -169,8 +170,8 @@ fn parse_claude_payload(provider_id: &str, raw: &str) -> Result<OAuthToken> {
     let expires_at = oauth
         .get("expiresAt")
         .and_then(serde_json::Value::as_i64)
-        .and_then(|ms| Utc.timestamp_millis_opt(ms).single())
-        .unwrap_or_else(|| Utc::now() + chrono::Duration::hours(1));
+        .and_then(|ms| Timestamp::from_millisecond(ms).ok())
+        .unwrap_or_else(|| Timestamp::now() + jiff::SignedDuration::from_hours(1));
     Ok(OAuthToken {
         provider_id: provider_id.to_string(),
         access_token: SecretString::from(access.to_string()),
@@ -186,12 +187,12 @@ fn parse_claude_payload(provider_id: &str, raw: &str) -> Result<OAuthToken> {
 ///
 /// Decodes only the payload segment; the signature is not verified because the
 /// upstream issued the token and grob merely mirrors its expiry.
-fn jwt_expiry(jwt: &str) -> Option<DateTime<Utc>> {
+fn jwt_expiry(jwt: &str) -> Option<Timestamp> {
     let payload_b64 = jwt.split('.').nth(1)?;
     let bytes = URL_SAFE_NO_PAD.decode(payload_b64).ok()?;
     let claims: serde_json::Value = serde_json::from_slice(&bytes).ok()?;
     let exp = claims.get("exp").and_then(serde_json::Value::as_i64)?;
-    Utc.timestamp_opt(exp, 0).single()
+    Timestamp::from_second(exp).ok()
 }
 
 #[cfg(test)]
@@ -228,7 +229,7 @@ mod tests {
         let token = parse_codex_payload("openai-codex", &raw).unwrap();
         assert_eq!(token.provider_id, "openai-codex");
         assert_eq!(token.refresh_token.expose_secret(), "rt-codex");
-        assert_eq!(token.expires_at.timestamp(), 4102444800);
+        assert_eq!(token.expires_at.as_second(), 4102444800);
     }
 
     #[test]
@@ -239,7 +240,7 @@ mod tests {
         assert_eq!(token.access_token.expose_secret(), "at-claude");
         assert_eq!(token.refresh_token.expose_secret(), "rt-claude");
         // 4102444800000 ms == 4102444800 s == 2100-01-01T00:00:00Z.
-        assert_eq!(token.expires_at.timestamp(), 4102444800);
+        assert_eq!(token.expires_at.as_second(), 4102444800);
     }
 
     #[test]

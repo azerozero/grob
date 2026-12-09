@@ -89,7 +89,7 @@ pub(super) async fn dispatch_provider_loop(
                 provider: mapping.provider.clone(),
                 input_tokens: 0,
                 route_type: decision.route_type.to_string(),
-                timestamp: chrono::Utc::now(),
+                timestamp: jiff::Timestamp::now(),
             });
 
         let (provider_request, original_model) =
@@ -354,7 +354,7 @@ fn emit_fallback(
                 from_provider: from.provider.clone(),
                 to_provider: next.provider.clone(),
                 reason: reason.to_string(),
-                timestamp: chrono::Utc::now(),
+                timestamp: jiff::Timestamp::now(),
             });
     }
 }
