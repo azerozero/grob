@@ -203,7 +203,7 @@ impl DispatchContext<'_> {
                 action: report.action.to_string(),
                 rule_type: report.rule_type.to_string(),
                 detail: report.detail.clone(),
-                timestamp: chrono::Utc::now(),
+                timestamp: jiff::Timestamp::now(),
             });
         }
     }

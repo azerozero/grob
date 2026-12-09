@@ -324,9 +324,9 @@ fn draw_alerts(app: &App, frame: &mut Frame, area: ratatui::layout::Rect) {
 }
 
 /// Returns a dark-gray `HH:MM:SS` span for the leftmost column of each event stream row.
-fn timestamp_span(ts: &chrono::DateTime<chrono::Utc>) -> Span<'static> {
+fn timestamp_span(ts: &jiff::Timestamp) -> Span<'static> {
     Span::styled(
-        format!("  {}  ", ts.format("%H:%M:%S")),
+        format!("  {}  ", ts.strftime("%H:%M:%S")),
         Style::default().fg(Color::DarkGray),
     )
 }

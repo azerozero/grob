@@ -280,7 +280,7 @@ fn resolve_virtual_key(
     }
 
     if let Some(expires_at) = record.expires_at {
-        if chrono::Utc::now() >= expires_at {
+        if jiff::Timestamp::now() >= expires_at {
             debug!("Virtual key {} is expired", record.prefix);
             return None;
         }

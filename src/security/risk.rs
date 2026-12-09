@@ -69,7 +69,7 @@ pub fn maybe_escalate(event: &EscalationEvent<'_>) {
             "event_id": event.event_id,
             "tenant_id": event.tenant_id,
             "model": event.model,
-            "timestamp": chrono::Utc::now().to_rfc3339(),
+            "timestamp": crate::shared::log_time::rfc3339(jiff::Timestamp::now()),
         });
         tokio::spawn(async move {
             if let Err(e) = reqwest::Client::new()

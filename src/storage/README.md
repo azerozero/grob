@@ -35,7 +35,7 @@ former `redb` backend with crash-safe primitives (per ADR-0013): journals use
 
 - `auth::token_store::OAuthToken` and `auth::virtual_keys::VirtualKeyRecord` (data shapes).
 - `features::token_pricing::spend::SpendData` (in-memory spend cache).
-- `aes-gcm`, `secrecy::SecretString`, `chrono`, `uuid`, `serde_json`.
+- `aes-gcm`, `secrecy::SecretString`, `jiff`, `uuid`, `serde_json`.
 
 ## Non-goals
 

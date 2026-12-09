@@ -304,7 +304,7 @@ fn from_system_flow(config: &cli::AppConfig, provider: Option<&str>) -> anyhow::
     println!(
         "✅ Adopted OAuth token for '{}' (expires {}).",
         provider_name,
-        token.expires_at.to_rfc3339()
+        crate::shared::log_time::rfc3339(token.expires_at)
     );
     if system_creds::grob_may_refresh(oauth_id) {
         println!("   grob owns refresh for this token. Avoid a separate `codex login` / Codex.app on the same account, or it will be rotated out.");
@@ -318,7 +318,7 @@ fn from_system_flow(config: &cli::AppConfig, provider: Option<&str>) -> anyhow::
 #[cfg(test)]
 mod tests {
     use crate::auth::token_store::{OAuthToken, TokenStore};
-    use chrono::Utc;
+    use jiff::Timestamp;
     use secrecy::SecretString;
     use tempfile::TempDir;
 
@@ -327,7 +327,7 @@ mod tests {
             provider_id: provider_id.to_string(),
             access_token: SecretString::from("access"),
             refresh_token: SecretString::from("refresh"),
-            expires_at: Utc::now() + chrono::Duration::hours(1),
+            expires_at: Timestamp::now() + jiff::SignedDuration::from_hours(1),
             enterprise_url: None,
             project_id: None,
             needs_reauth: None,

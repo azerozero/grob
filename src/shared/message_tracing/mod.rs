@@ -7,7 +7,7 @@ use crate::cli::TracingConfig;
 use crate::models::{CanonicalRequest, RouteType};
 use crate::providers::ProviderResponse;
 use crate::traits::StreamTraceUsage;
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::Serialize;
 use std::fs::{self, File, OpenOptions};
 use std::io::Write;
@@ -27,7 +27,7 @@ pub struct MessageTracer {
 /// A trace entry for a request
 #[derive(Serialize)]
 struct RequestTrace {
-    ts: DateTime<Utc>,
+    ts: Timestamp,
     dir: &'static str,
     id: String,
     model: String,
@@ -41,7 +41,7 @@ struct RequestTrace {
 /// A trace entry for a response
 #[derive(Serialize)]
 struct ResponseTrace {
-    ts: DateTime<Utc>,
+    ts: Timestamp,
     dir: &'static str,
     id: String,
     latency_ms: u64,
@@ -64,7 +64,7 @@ struct ResponseTrace {
 /// A trace entry for a streamed response chunk.
 #[derive(Serialize)]
 struct StreamChunkTrace {
-    ts: DateTime<Utc>,
+    ts: Timestamp,
     dir: &'static str,
     id: String,
     seq: u64,
@@ -75,7 +75,7 @@ struct StreamChunkTrace {
 /// A trace entry for streamed response completion.
 #[derive(Serialize)]
 struct StreamEndTrace {
-    ts: DateTime<Utc>,
+    ts: Timestamp,
     dir: &'static str,
     id: String,
     chunks: u64,
@@ -101,7 +101,7 @@ struct StreamEndTrace {
 /// A trace entry for an error
 #[derive(Serialize)]
 struct ErrorTrace {
-    ts: DateTime<Utc>,
+    ts: Timestamp,
     dir: &'static str,
     id: String,
     error: String,
@@ -249,7 +249,7 @@ impl MessageTracer {
         };
 
         let trace = RequestTrace {
-            ts: Utc::now(),
+            ts: Timestamp::now(),
             dir: "req",
             id: id.to_string(),
             model: request.model.clone(),
@@ -271,7 +271,7 @@ impl MessageTracer {
 
         let cache = cache_trace_fields(&response.usage);
         let trace = ResponseTrace {
-            ts: Utc::now(),
+            ts: Timestamp::now(),
             dir: "res",
             id: id.to_string(),
             latency_ms,
@@ -310,7 +310,7 @@ impl MessageTracer {
 
         let cache = stream_cache_trace_fields(usage);
         let trace = ResponseTrace {
-            ts: Utc::now(),
+            ts: Timestamp::now(),
             dir: "res",
             id: id.to_string(),
             latency_ms,
@@ -335,7 +335,7 @@ impl MessageTracer {
         };
 
         let trace = StreamChunkTrace {
-            ts: Utc::now(),
+            ts: Timestamp::now(),
             dir: "res_chunk",
             id: id.to_string(),
             seq,
@@ -362,7 +362,7 @@ impl MessageTracer {
 
         let cache = usage.map(stream_cache_trace_fields);
         let trace = StreamEndTrace {
-            ts: Utc::now(),
+            ts: Timestamp::now(),
             dir: "res_end",
             id: id.to_string(),
             chunks: chunk_count,
@@ -395,7 +395,7 @@ impl MessageTracer {
         };
 
         let trace = ErrorTrace {
-            ts: Utc::now(),
+            ts: Timestamp::now(),
             dir: "err",
             id: id.to_string(),
             error: error.to_string(),

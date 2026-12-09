@@ -6,7 +6,7 @@
 //! Conforms to HDS/PCI DSS/SecNumCloud requirements.
 
 use anyhow::{Context, Result};
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::fs::OpenOptions;
@@ -102,7 +102,7 @@ pub enum AuditEvent {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AuditEntry {
     /// RFC 3339 timestamp.
-    pub timestamp: DateTime<Utc>,
+    pub timestamp: Timestamp,
     /// Unique event ID (UUID v4).
     pub event_id: String,
     /// Tenant ID.
@@ -427,7 +427,7 @@ impl AuditLog {
         let _ = write!(
             HashWriter(&mut hasher),
             "{}|{}|{}|{}|{:?}|{:?}|{}|{:?}|{:?}|{}|{}|{}|{}|{}|{}|{:?}",
-            entry.timestamp.to_rfc3339(),
+            crate::shared::log_time::rfc3339(entry.timestamp),
             entry.event_id,
             entry.tenant_id,
             entry.user_id.as_deref().unwrap_or(""),
@@ -582,7 +582,7 @@ mod tests {
 
     fn make_entry(action: AuditEvent) -> AuditEntry {
         AuditEntry {
-            timestamp: chrono::Utc::now(),
+            timestamp: jiff::Timestamp::now(),
             event_id: uuid::Uuid::new_v4().to_string(),
             tenant_id: "test-tenant".to_string(),
             user_id: None,

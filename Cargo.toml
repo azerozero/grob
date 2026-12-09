@@ -73,7 +73,7 @@ uuid = { version = "1.0", features = ["v4", "serde"] }  # UUID generation for st
 base64 = "0.23"            # Base64 encoding
 sha2 = "0.11"              # SHA-256 for PKCE
 rand = "0.10"              # Random generation for PKCE
-chrono = { version = "0.4", features = ["serde"] }  # Timestamps
+jiff = { version = "1.1", features = ["serde"] }  # Timestamps
 url = "2"                  # URL parsing
 secrecy = "0.10"           # Secure secret handling
 zeroize = { version = "1", features = ["derive"] }  # Zero secrets in memory on drop

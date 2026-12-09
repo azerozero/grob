@@ -1,6 +1,6 @@
 use anyhow::{anyhow, Context, Result};
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine as _};
-use chrono::Utc;
+use jiff::Timestamp;
 use rand::RngExt;
 use secrecy::{ExposeSecret, SecretString};
 use serde::{Deserialize, Serialize};
@@ -349,7 +349,8 @@ impl OAuthClient {
             .await
             .context("Failed to parse token response")?;
 
-        let expires_at = Utc::now() + chrono::Duration::seconds(token_response.expires_in);
+        let expires_at =
+            Timestamp::now() + jiff::SignedDuration::from_secs(token_response.expires_in);
 
         let token = OAuthToken {
             provider_id: provider_id.to_string(),
@@ -491,7 +492,8 @@ impl OAuthClient {
         let token_response: TokenResponse =
             serde_json::from_str(&response_text).context("Failed to parse token response")?;
 
-        let expires_at = Utc::now() + chrono::Duration::seconds(token_response.expires_in);
+        let expires_at =
+            Timestamp::now() + jiff::SignedDuration::from_secs(token_response.expires_in);
 
         let token = OAuthToken {
             provider_id: provider_id.to_string(),
@@ -805,7 +807,7 @@ mod tests {
     #[tokio::test]
     async fn connect_failure_does_not_wedge_future_refreshes() {
         use crate::storage::GrobStore;
-        use chrono::Utc;
+        use jiff::Timestamp;
         use secrecy::SecretString;
         use std::sync::Arc;
 
@@ -816,7 +818,7 @@ mod tests {
                 provider_id: "provider".into(),
                 access_token: SecretString::from("synthetic-access"),
                 refresh_token: SecretString::from("synthetic-refresh"),
-                expires_at: Utc::now() - chrono::Duration::minutes(1),
+                expires_at: Timestamp::now() - jiff::SignedDuration::from_mins(1),
                 enterprise_url: None,
                 project_id: None,
                 needs_reauth: None,

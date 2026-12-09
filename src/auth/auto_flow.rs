@@ -551,7 +551,7 @@ async fn setup_api_key_interactive(
 mod tests {
     use super::*;
     use crate::auth::token_store::{OAuthToken, TokenStore};
-    use chrono::Utc;
+    use jiff::Timestamp;
     use secrecy::SecretString;
     use serde::Deserialize;
     use tempfile::TempDir;
@@ -577,7 +577,7 @@ mod tests {
                 provider_id: provider_id.to_string(),
                 access_token: SecretString::from("access"),
                 refresh_token: SecretString::from("refresh"),
-                expires_at: Utc::now() + chrono::Duration::hours(1),
+                expires_at: Timestamp::now() + jiff::SignedDuration::from_hours(1),
                 enterprise_url: None,
                 project_id: None,
                 needs_reauth: None,

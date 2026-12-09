@@ -203,7 +203,7 @@ pub(crate) fn write_hit_receipt(
         };
         let (trace_id, span_id) = crate::security::audit_log::current_trace_ids();
         let entry = AuditEntry {
-            timestamp: chrono::Utc::now(),
+            timestamp: jiff::Timestamp::now(),
             event_id: uuid::Uuid::new_v4().to_string(),
             tenant_id: request_id.to_string(),
             user_id: Some(auth.signer.clone()),
@@ -291,7 +291,7 @@ impl HitStreamMut<'_> {
                             request_id: self.request_id.to_string(),
                             tool_name: tool_name.clone(),
                             approved,
-                            timestamp: chrono::Utc::now(),
+                            timestamp: jiff::Timestamp::now(),
                         },
                     );
                 }
@@ -459,7 +459,7 @@ fn check_flag_patterns(
                         request_id: request_id.to_string(),
                         pattern: re.as_str().to_string(),
                         matched_text: m.as_str().to_string(),
-                        timestamp: chrono::Utc::now(),
+                        timestamp: jiff::Timestamp::now(),
                     },
                 );
             }

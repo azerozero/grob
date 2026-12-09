@@ -33,5 +33,5 @@ impl Default for SpendData {
 
 /// Returns the current year-month as a "YYYY-MM" string.
 pub(crate) fn current_month() -> String {
-    chrono::Local::now().format("%Y-%m").to_string()
+    jiff::ZonedDateTime::now().strftime("%Y-%m").to_string()
 }
