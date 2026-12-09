@@ -146,8 +146,8 @@ mod tests {
         };
         let keys = resolve_recipients(&policies, &test_auditors(), &ctx);
         assert_eq!(keys.len(), 2);
-        assert!(keys.contains(&"age1alice_pubkey".to_string()));
-        assert!(keys.contains(&"age1bob_pubkey".to_string()));
+        assert!(keys.iter().any(|i| i == "age1alice_pubkey"));
+        assert!(keys.iter().any(|i| i == "age1bob_pubkey"));
     }
 
     #[test]
@@ -203,7 +203,7 @@ mod tests {
         let keys = resolve_recipients(&policies, &test_auditors(), &ctx);
         // Only default matched.
         assert_eq!(keys.len(), 1);
-        assert!(keys.contains(&"age1alice_pubkey".to_string()));
+        assert!(keys.iter().any(|i| i == "age1alice_pubkey"));
     }
 
     #[test]

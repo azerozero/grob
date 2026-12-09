@@ -310,7 +310,7 @@ impl AppConfig {
                                 "Warning: pool key ${} not set for provider '{}'",
                                 env_var, provider.name
                             );
-                            *key = String::new();
+                            key.clear();
                         }
                     }
                 }

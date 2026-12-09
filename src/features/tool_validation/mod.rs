@@ -228,8 +228,8 @@ mod tests {
             vec!["read_file"],
             "only the well-formed tool survives"
         );
-        assert!(stripped.contains(&"broken".to_string()));
-        assert!(stripped.contains(&"<unnamed>".to_string()));
+        assert!(stripped.iter().any(|i| i == "broken"));
+        assert!(stripped.iter().any(|i| i == "<unnamed>"));
     }
 
     // Reject mode turns a malformed tool into an error (mapped to 400 upstream),
@@ -314,7 +314,7 @@ mod tests {
             "bad_required",
             "bad_properties",
         ] {
-            assert!(stripped.contains(&n.to_string()), "`{n}` must be stripped");
+            assert!(stripped.iter().any(|i| i == n), "`{n}` must be stripped");
         }
     }
 }

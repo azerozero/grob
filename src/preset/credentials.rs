@@ -410,7 +410,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&home);
 
         assert!(
-            list.contains(&"openai-codex".to_string()),
+            list.iter().any(|i| i == "openai-codex"),
             "must list OAuth providers from the encrypted GrobStore, not legacy JSON"
         );
     }
