@@ -4,7 +4,7 @@ use super::auth::{require_role, CallerIdentity};
 use super::types::{rpc_err, Role, StatusResponse, ERR_INTERNAL, ERR_NOT_FOUND};
 use crate::auth::virtual_keys::{generate_key, VirtualKeyRecord};
 use crate::server::AppState;
-use chrono::Utc;
+use jiff::Timestamp;
 use jsonrpsee::types::ErrorObjectOwned;
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
@@ -48,7 +48,7 @@ pub async fn create(
         rate_limit_rps: None,
         allowed_models: None,
         allowed_providers,
-        created_at: Utc::now(),
+        created_at: Timestamp::now(),
         expires_at: None,
         revoked: false,
         last_used_at: None,
@@ -85,7 +85,7 @@ pub async fn list(
             id: r.id.to_string(),
             name: r.name,
             prefix: r.prefix,
-            created_at: r.created_at.to_rfc3339(),
+            created_at: crate::shared::log_time::rfc3339(r.created_at),
             revoked: r.revoked,
         })
         .collect())

@@ -41,7 +41,7 @@ pub(super) async fn health_check(State(state): State<Arc<AppState>>) -> impl Int
         "status": "ok",
         "service": "grob",
         "pid": std::process::id(),
-        "started_at": state.started_at.to_rfc3339(),
+        "started_at": crate::shared::log_time::rfc3339(state.started_at),
         "active_requests": active,
         "spend": {
             "total_usd": spend_total,

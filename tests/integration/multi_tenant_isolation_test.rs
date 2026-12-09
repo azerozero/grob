@@ -198,7 +198,7 @@ fn tenant_spend_storage_is_isolated() {
 
     // Read back the JSONL spend journal: each line is one event, tagged
     // with `tenant` whenever `record_tenant` was used.
-    let month = chrono::Utc::now().format("%Y-%m").to_string();
+    let month = jiff::Timestamp::now().strftime("%Y-%m").to_string();
     let journal_path = store_root.join("spend").join(format!("{month}.jsonl"));
     let raw = std::fs::read_to_string(&journal_path).expect("read spend journal");
     let mut a_total = 0.0_f64;
@@ -364,7 +364,7 @@ fn tenant_jwt_claim_is_authoritative() {
     let claims = GrobClaims {
         sub: "user-123".to_string(),
         tenant: Some("tenant_a".to_string()),
-        exp: (chrono::Utc::now() + chrono::Duration::hours(1)).timestamp() as u64,
+        exp: (jiff::Timestamp::now() + jiff::SignedDuration::from_hours(1)).as_second() as u64,
         iss: None,
         aud: None,
         ..Default::default()
@@ -378,7 +378,7 @@ fn tenant_jwt_claim_is_authoritative() {
     let claims_sub_only = GrobClaims {
         sub: "tenant_b".to_string(),
         tenant: None,
-        exp: (chrono::Utc::now() + chrono::Duration::hours(1)).timestamp() as u64,
+        exp: (jiff::Timestamp::now() + jiff::SignedDuration::from_hours(1)).as_second() as u64,
         iss: None,
         aud: None,
         ..Default::default()

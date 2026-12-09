@@ -35,7 +35,7 @@ Evaluates a [`context::RequestContext`] against glob-based [`config::MatchRules`
 - `crate::models` — `CanonicalRequest`, tool blocks.
 - `crate::storage` — encrypted persistence for pending approvals.
 - `crate::auth` — JWT signing keys for decision tokens.
-- `globset`, `serde`, `tokio::sync`, `chrono`, `ed25519-dalek`.
+- `globset`, `serde`, `tokio::sync`, `jiff`, `ed25519-dalek`.
 
 ## Non-goals
 

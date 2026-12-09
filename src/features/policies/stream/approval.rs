@@ -101,7 +101,7 @@ pub fn setup_approval(
                 tool_input_preview: tool_input_preview.to_string(),
                 auth_method: policy.auth_method.to_string(),
                 webhook_url: policy.webhook_url.clone(),
-                timestamp: chrono::Utc::now(),
+                timestamp: jiff::Timestamp::now(),
             },
         );
     }

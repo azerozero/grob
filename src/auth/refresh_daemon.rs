@@ -9,7 +9,7 @@
 
 use std::time::Duration;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use tokio_util::sync::CancellationToken;
 use tracing::{debug, error, info, warn};
 
@@ -20,7 +20,7 @@ use crate::auth::token_store::{OAuthToken, TokenStore};
 pub const DEFAULT_TICK_INTERVAL: Duration = Duration::from_secs(5 * 60);
 
 /// Default window ahead of `expires_at` at which a token is eligible for refresh.
-pub const DEFAULT_REFRESH_WINDOW: chrono::Duration = chrono::Duration::minutes(15);
+pub const DEFAULT_REFRESH_WINDOW: jiff::SignedDuration = jiff::SignedDuration::from_mins(15);
 
 /// Maps an `oauth_provider_id` to the corresponding [`OAuthConfig`] factory.
 ///
@@ -39,8 +39,8 @@ fn config_for_provider_id(provider_id: &str) -> Option<OAuthConfig> {
 /// Pure function extracted for unit testing.
 pub(crate) fn should_refresh(
     token: &OAuthToken,
-    now: DateTime<Utc>,
-    window: chrono::Duration,
+    now: Timestamp,
+    window: jiff::SignedDuration,
 ) -> bool {
     if token.needs_reauth.unwrap_or(false) {
         return false;
@@ -140,8 +140,8 @@ pub(crate) enum ServicePlan {
 /// rather than refreshed. Otherwise the eligibility rule is [`should_refresh`].
 pub(crate) fn plan_service(
     token: &OAuthToken,
-    now: DateTime<Utc>,
-    window: chrono::Duration,
+    now: Timestamp,
+    window: jiff::SignedDuration,
     adopt_from_system: bool,
 ) -> ServicePlan {
     let has_system_source =
@@ -201,8 +201,8 @@ fn adopt_one(store: &TokenStore, provider_id: &str) -> RefreshOutcome {
 pub(crate) async fn refresh_one(
     store: &TokenStore,
     token: &OAuthToken,
-    now: DateTime<Utc>,
-    window: chrono::Duration,
+    now: Timestamp,
+    window: jiff::SignedDuration,
     adopt_from_system: bool,
 ) -> RefreshOutcome {
     match plan_service(token, now, window, adopt_from_system) {
@@ -288,7 +288,7 @@ pub fn spawn(store: TokenStore, adopt_from_system: bool) -> CancellationToken {
 pub fn spawn_with_config(
     store: TokenStore,
     tick: Duration,
-    window: chrono::Duration,
+    window: jiff::SignedDuration,
     adopt_from_system: bool,
 ) -> CancellationToken {
     let cancel = CancellationToken::new();
@@ -296,7 +296,7 @@ pub fn spawn_with_config(
     tokio::spawn(async move {
         info!(
             tick_secs = tick.as_secs(),
-            window_secs = window.num_seconds(),
+            window_secs = window.as_secs(),
             adopt_from_system,
             "OAuth refresh daemon started"
         );
@@ -318,10 +318,10 @@ pub fn spawn_with_config(
 /// Iterates every stored token and services any that expire within `window`.
 pub(crate) async fn run_tick(
     store: &TokenStore,
-    window: chrono::Duration,
+    window: jiff::SignedDuration,
     adopt_from_system: bool,
 ) {
-    let now = Utc::now();
+    let now = Timestamp::now();
     let tokens = store.all();
     for (_id, token) in tokens {
         let _ = refresh_one(store, &token, now, window, adopt_from_system).await;
@@ -338,7 +338,7 @@ mod tests {
             provider_id: "anthropic-max".to_string(),
             access_token: SecretString::from("access"),
             refresh_token: SecretString::from("refresh"),
-            expires_at: Utc::now() + chrono::Duration::minutes(expires_in_minutes),
+            expires_at: Timestamp::now() + jiff::SignedDuration::from_mins(expires_in_minutes),
             enterprise_url: None,
             project_id: None,
             needs_reauth,
@@ -350,8 +350,8 @@ mod tests {
         let token = make_token(10, None);
         assert!(should_refresh(
             &token,
-            Utc::now(),
-            chrono::Duration::minutes(15)
+            Timestamp::now(),
+            jiff::SignedDuration::from_mins(15)
         ));
     }
 
@@ -360,8 +360,8 @@ mod tests {
         let token = make_token(30, None);
         assert!(!should_refresh(
             &token,
-            Utc::now(),
-            chrono::Duration::minutes(15)
+            Timestamp::now(),
+            jiff::SignedDuration::from_mins(15)
         ));
     }
 
@@ -370,8 +370,8 @@ mod tests {
         let token = make_token(1, Some(true));
         assert!(!should_refresh(
             &token,
-            Utc::now(),
-            chrono::Duration::minutes(15)
+            Timestamp::now(),
+            jiff::SignedDuration::from_mins(15)
         ));
     }
 
@@ -380,8 +380,8 @@ mod tests {
         let token = make_token(-1, None);
         assert!(should_refresh(
             &token,
-            Utc::now(),
-            chrono::Duration::minutes(15)
+            Timestamp::now(),
+            jiff::SignedDuration::from_mins(15)
         ));
     }
 
@@ -395,13 +395,13 @@ mod tests {
         t
     }
 
-    const WINDOW: chrono::Duration = chrono::Duration::minutes(15);
+    const WINDOW: jiff::SignedDuration = jiff::SignedDuration::from_mins(15);
 
     #[test]
     fn plan_service_skips_valid_token() {
         let token = provider_token("openai-codex", 30, None);
         assert_eq!(
-            plan_service(&token, Utc::now(), WINDOW, true),
+            plan_service(&token, Timestamp::now(), WINDOW, true),
             ServicePlan::Skip
         );
     }
@@ -411,7 +411,7 @@ mod tests {
         // Codex token becomes grob-private once adopted, so grob refreshes it.
         let token = provider_token("openai-codex", 5, None);
         assert_eq!(
-            plan_service(&token, Utc::now(), WINDOW, true),
+            plan_service(&token, Timestamp::now(), WINDOW, true),
             ServicePlan::Refresh
         );
     }
@@ -421,7 +421,7 @@ mod tests {
         // The Claude keychain is shared — grob must mirror it, never rotate it.
         let token = provider_token("anthropic-max", 5, None);
         assert_eq!(
-            plan_service(&token, Utc::now(), WINDOW, true),
+            plan_service(&token, Timestamp::now(), WINDOW, true),
             ServicePlan::AdoptFromSystem
         );
     }
@@ -430,7 +430,7 @@ mod tests {
     fn plan_service_heals_revoked_token_by_adoption() {
         let token = provider_token("openai-codex", 5, Some(true));
         assert_eq!(
-            plan_service(&token, Utc::now(), WINDOW, true),
+            plan_service(&token, Timestamp::now(), WINDOW, true),
             ServicePlan::AdoptFromSystem
         );
     }
@@ -440,12 +440,12 @@ mod tests {
         // Adoption off: eligible token refreshes, revoked token is left alone.
         let eligible = provider_token("anthropic-max", 5, None);
         assert_eq!(
-            plan_service(&eligible, Utc::now(), WINDOW, false),
+            plan_service(&eligible, Timestamp::now(), WINDOW, false),
             ServicePlan::Refresh
         );
         let revoked = provider_token("openai-codex", 5, Some(true));
         assert_eq!(
-            plan_service(&revoked, Utc::now(), WINDOW, false),
+            plan_service(&revoked, Timestamp::now(), WINDOW, false),
             ServicePlan::Skip
         );
     }
@@ -455,7 +455,7 @@ mod tests {
         // No known system source → adoption flag is inert; normal rules apply.
         let token = provider_token("gemini", 5, None);
         assert_eq!(
-            plan_service(&token, Utc::now(), WINDOW, true),
+            plan_service(&token, Timestamp::now(), WINDOW, true),
             ServicePlan::Refresh
         );
     }
@@ -470,8 +470,8 @@ mod tests {
         let outcome = refresh_one(
             &store,
             &token,
-            Utc::now(),
-            chrono::Duration::minutes(15),
+            Timestamp::now(),
+            jiff::SignedDuration::from_mins(15),
             false,
         )
         .await;
@@ -489,8 +489,8 @@ mod tests {
         let outcome = refresh_one(
             &store,
             &token,
-            Utc::now(),
-            chrono::Duration::minutes(15),
+            Timestamp::now(),
+            jiff::SignedDuration::from_mins(15),
             false,
         )
         .await;
@@ -505,7 +505,7 @@ mod tests {
         let cancel = spawn_with_config(
             store,
             Duration::from_millis(10),
-            chrono::Duration::minutes(15),
+            jiff::SignedDuration::from_mins(15),
             false,
         );
         // Let a few ticks run.

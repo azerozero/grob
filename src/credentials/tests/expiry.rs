@@ -3,7 +3,7 @@ use super::*;
 fn with_expiry(version: u64, expiry: Option<i64>) -> String {
     let mut body: serde_json::Value = serde_json::from_str(&remote_body(version)).unwrap();
     body["data"]["metadata"]["deletion_time"] = expiry
-        .map(|t| chrono::DateTime::from_timestamp(t, 0).unwrap().to_rfc3339())
+        .map(|t| crate::shared::log_time::rfc3339(jiff::Timestamp::from_second(t).unwrap()))
         .unwrap_or_default()
         .into();
     body.to_string()

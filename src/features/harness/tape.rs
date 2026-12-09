@@ -6,8 +6,8 @@
 
 use axum::body::Body;
 use axum::http::{Request, Response};
-use chrono::{DateTime, Utc};
 use futures::future::BoxFuture;
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::path::Path;
@@ -24,7 +24,7 @@ pub struct TapeEntry {
     /// Short trace identifier.
     pub id: String,
     /// Timestamp of the exchange.
-    pub ts: DateTime<Utc>,
+    pub ts: Timestamp,
     /// Raw HTTP request as received by grob.
     pub request: TapeRequest,
     /// Raw HTTP response (None on transport error).
@@ -261,7 +261,7 @@ where
 
                     let entry = TapeEntry {
                         id,
-                        ts: Utc::now(),
+                        ts: Timestamp::now(),
                         request: tape_request,
                         response: Some(tape_response),
                         error: None,
@@ -275,7 +275,7 @@ where
                 Err(e) => {
                     let entry = TapeEntry {
                         id,
-                        ts: Utc::now(),
+                        ts: Timestamp::now(),
                         request: tape_request,
                         response: None,
                         error: Some(e.to_string()),
@@ -315,7 +315,7 @@ mod tests {
     fn tape_entry_roundtrip() {
         let entry = TapeEntry {
             id: "abc12345".into(),
-            ts: Utc::now(),
+            ts: Timestamp::now(),
             request: TapeRequest {
                 method: "POST".into(),
                 path: "/v1/messages".into(),

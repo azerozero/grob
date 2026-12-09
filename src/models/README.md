@@ -36,7 +36,7 @@ in [`extensions::RequestExtensions`] for lossless roundtrips.
 
 ## Depends on
 
-- `serde`, `serde_json`, `chrono` only (no internal slice dependencies for the core types).
+- `serde`, `serde_json`, `jiff` only (no internal slice dependencies for the core types).
 - `routing::classify::ComplexityTier` is referenced by `RouteDecision` (forward type reference).
 
 ## Non-goals

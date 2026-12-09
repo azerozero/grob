@@ -1,6 +1,6 @@
 use super::GrobStore;
 use crate::auth::{token_store::OAuthToken, virtual_keys::VirtualKeyRecord, TokenStore};
-use chrono::Utc;
+use jiff::Timestamp;
 use secrecy::{ExposeSecret, SecretString};
 use std::sync::Arc;
 
@@ -9,7 +9,7 @@ fn token(value: &str) -> OAuthToken {
         provider_id: "provider".into(),
         access_token: SecretString::from(value),
         refresh_token: SecretString::from("synthetic-refresh"),
-        expires_at: Utc::now() + chrono::Duration::hours(1),
+        expires_at: Timestamp::now() + jiff::SignedDuration::from_hours(1),
         enterprise_url: None,
         project_id: None,
         needs_reauth: None,
@@ -28,8 +28,8 @@ pub(super) fn key() -> VirtualKeyRecord {
         rate_limit_rps: Some(3),
         allowed_models: Some(vec!["alpha".into()]),
         allowed_providers: vec!["provider".into()],
-        created_at: Utc::now(),
-        expires_at: Some(Utc::now() + chrono::Duration::days(1)),
+        created_at: Timestamp::now(),
+        expires_at: Some(Timestamp::now() + jiff::SignedDuration::from_hours(24)),
         revoked: false,
         last_used_at: None,
     }
@@ -107,7 +107,7 @@ fn rotation_preserves_every_restriction_and_rejects_inactive_keys() {
     assert!(!store.lookup_virtual_key(&new.key_hash).unwrap().revoked);
     assert!(store.rotate_virtual_key(&old.id).is_err());
     let mut expired = key();
-    expired.expires_at = Some(Utc::now() - chrono::Duration::seconds(1));
+    expired.expires_at = Some(Timestamp::now() - jiff::SignedDuration::from_secs(1));
     store.store_virtual_key(&expired).unwrap();
     assert!(store.rotate_virtual_key(&expired.id).is_err());
 }

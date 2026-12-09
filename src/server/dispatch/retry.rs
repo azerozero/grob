@@ -522,7 +522,7 @@ pub(super) async fn dispatch_non_streaming(
                         output_tokens: response.usage.output_tokens,
                         latency_ms,
                         cost_usd,
-                        timestamp: chrono::Utc::now(),
+                        timestamp: jiff::Timestamp::now(),
                     });
 
                 // Emit to external log sinks.
@@ -532,7 +532,7 @@ pub(super) async fn dispatch_non_streaming(
 
                     exporter.emit(&crate::features::log_export::LogEntry {
                         request_id: ctx.req_id.to_string(),
-                        timestamp: chrono::Utc::now().to_rfc3339(),
+                        timestamp: crate::shared::log_time::rfc3339(jiff::Timestamp::now()),
                         model: attempt.mapping.actual_model.clone(),
                         provider: attempt.mapping.provider.clone(),
                         input_tokens: response.usage.input_tokens,

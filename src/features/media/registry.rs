@@ -60,7 +60,7 @@ impl MediaEvent {
     #[must_use]
     pub fn observed(probe: &MediaProbe) -> Self {
         Self {
-            ts: chrono::Utc::now().to_rfc3339(),
+            ts: crate::shared::log_time::rfc3339(jiff::Timestamp::now()),
             phash: None,
             format: probe.format.mime().to_string(),
             width: probe.width,
@@ -186,5 +186,5 @@ impl MediaJournal {
 /// Current month as `YYYY-MM`.
 #[must_use]
 pub fn current_month() -> String {
-    chrono::Utc::now().format("%Y-%m").to_string()
+    jiff::Timestamp::now().strftime("%Y-%m").to_string()
 }

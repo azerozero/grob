@@ -133,7 +133,7 @@ impl GrobStore {
             !old.revoked
                 && old
                     .expires_at
-                    .is_none_or(|expiry| expiry > chrono::Utc::now()),
+                    .is_none_or(|expiry| expiry > jiff::Timestamp::now()),
             "Cannot rotate a revoked or expired key"
         );
         let (secret, key_hash) = crate::auth::virtual_keys::generate_key();
@@ -141,7 +141,7 @@ impl GrobStore {
             id: uuid::Uuid::new_v4(),
             prefix: secret[..12].to_owned(),
             key_hash,
-            created_at: chrono::Utc::now(),
+            created_at: jiff::Timestamp::now(),
             last_used_at: None,
             ..old.clone()
         };

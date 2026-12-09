@@ -155,7 +155,7 @@ impl TraceRecord {
     pub fn new(trace_id: TraceId) -> Self {
         Self {
             trace_id: trace_id.to_hex(),
-            ts: chrono::Utc::now().to_rfc3339(),
+            ts: crate::shared::log_time::rfc3339(jiff::Timestamp::now()),
             tenant: None,
             model: None,
             phash: None,

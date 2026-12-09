@@ -28,7 +28,7 @@ collapses to a zero-size no-op so emit sites stay branch-free.
 ## Depends on
 
 - `tokio::sync::broadcast` — Lossy fan-out (drops oldest when subscribers lag).
-- `chrono`, `serde` — Event timestamps and JSON wire format.
+- `jiff`, `serde` — Event timestamps and JSON wire format.
 - `ratatui`, `crossterm` — TUI rendering (gated by `watch` feature).
 - SSE delivery lives in `server/watch_sse.rs`, which subscribes to `EventBus`.
 

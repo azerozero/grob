@@ -1,5 +1,5 @@
 use anyhow::{Context, Result};
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use secrecy::{ExposeSecret, SecretString};
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use std::collections::HashMap;
@@ -67,7 +67,7 @@ pub struct OAuthToken {
     )]
     pub refresh_token: SecretString,
     /// Token expiration time (UTC)
-    pub expires_at: DateTime<Utc>,
+    pub expires_at: Timestamp,
     /// Optional enterprise URL for GitHub Copilot Enterprise
     #[serde(skip_serializing_if = "Option::is_none")]
     pub enterprise_url: Option<String>,
@@ -85,13 +85,13 @@ pub struct OAuthToken {
 impl OAuthToken {
     /// Check if token is expired
     pub fn is_expired(&self) -> bool {
-        Utc::now() >= self.expires_at
+        Timestamp::now() >= self.expires_at
     }
 
     /// Check if token will expire soon (within 5 minutes)
     pub fn needs_refresh(&self) -> bool {
-        let now = Utc::now();
-        let buffer = chrono::Duration::minutes(5);
+        let now = Timestamp::now();
+        let buffer = jiff::SignedDuration::from_mins(5);
         now + buffer >= self.expires_at
     }
 }
@@ -543,7 +543,7 @@ mod tests {
             provider_id: "test-provider".to_string(),
             access_token: SecretString::from("access-123".to_string()),
             refresh_token: SecretString::from("refresh-456".to_string()),
-            expires_at: Utc::now() + chrono::Duration::hours(1),
+            expires_at: Timestamp::now() + jiff::SignedDuration::from_hours(1),
             enterprise_url: None,
             project_id: None,
             needs_reauth: None,
@@ -565,7 +565,7 @@ mod tests {
             provider_id: "test".to_string(),
             access_token: SecretString::from("token".to_string()),
             refresh_token: SecretString::from("refresh".to_string()),
-            expires_at: Utc::now() - chrono::Duration::hours(1),
+            expires_at: Timestamp::now() - jiff::SignedDuration::from_hours(1),
             enterprise_url: None,
             project_id: None,
             needs_reauth: None,
@@ -578,7 +578,7 @@ mod tests {
             provider_id: "test".to_string(),
             access_token: SecretString::from("token".to_string()),
             refresh_token: SecretString::from("refresh".to_string()),
-            expires_at: Utc::now() + chrono::Duration::hours(1),
+            expires_at: Timestamp::now() + jiff::SignedDuration::from_hours(1),
             enterprise_url: None,
             project_id: None,
             needs_reauth: None,

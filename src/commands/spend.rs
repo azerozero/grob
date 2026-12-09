@@ -73,10 +73,9 @@ fn print_spend_from_local(config: &cli::AppConfig) {
     let spend = features::token_pricing::spend::load_spend_data();
     let budget = &config.budget;
 
-    let month_display = if let Ok(date) =
-        chrono::NaiveDate::parse_from_str(&format!("{}-01", spend.month), "%Y-%m-%d")
+    let month_display = if let Ok(date) = format!("{}-01", spend.month).parse::<jiff::civil::Date>()
     {
-        date.format("%B %Y").to_string()
+        date.strftime("%B %Y").to_string()
     } else {
         spend.month.clone()
     };
