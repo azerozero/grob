@@ -1948,7 +1948,7 @@ dependencies = [
 
 [[package]]
 name = "grob"
-version = "0.36.129"
+version = "0.36.130"
 dependencies = [
  "aes-gcm",
  "age",
