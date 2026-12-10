@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.36.131](https://github.com/azerozero/grob/compare/v0.36.130...v0.36.131) - 2026-12-10
+
+### Fixed
+
+- *(deps)* bump p521 to 0.14.1 for RUSTSEC-2026-0662 ([#697](https://github.com/azerozero/grob/pull/697))
+
+### Other
+
+- *(deps)* update github actions updates ([#683](https://github.com/azerozero/grob/pull/683))
+
 ## [0.36.130](https://github.com/azerozero/grob/compare/v0.36.129...v0.36.130) - 2026-12-09
 
 ### Fixed
