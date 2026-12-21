@@ -79,12 +79,12 @@ secrecy = "0.10"           # Secure secret handling
 zeroize = { version = "1", features = ["derive"] }  # Zero secrets in memory on drop
 
 # Metrics
-metrics = "0.24"
-metrics-exporter-prometheus = { version = "0.18", default-features = false, features = ["http-listener"] }
+metrics = "0.25"
+metrics-exporter-prometheus = { version = "0.19", default-features = false, features = ["http-listener"] }
 # Fan-out layer: mirrors the single `metrics` recorder to Prometheus AND the
 # OTLP bridge from ONE instrumentation source (otel feature only). `FanoutBuilder`
 # lives in the always-available `layers` module, so no extra features are needed.
-metrics-util = { version = "0.20", default-features = false, optional = true }
+metrics-util = { version = "0.21", default-features = false, optional = true }
 subtle = "2.6.1"
 
 # DLP (Data Loss Prevention)
@@ -155,9 +155,9 @@ regex-syntax = "0.8.10"
 zstd = "0.14"
 
 # Allocator (jemalloc replaces musl's slow malloc for ~20% better throughput)
-tikv-jemallocator = { version = "0.7", optional = true }
+tikv-jemallocator = { version = "0.8", optional = true }
 # Unix signals (SIGTERM, SIGUSR1) for graceful shutdown and hot restart
-nix = { version = "0.31", features = ["signal"], optional = true }
+nix = { version = "0.32", features = ["signal"], optional = true }
 
 # Allocator (jemalloc replaces musl's slow malloc for ~20% better throughput)
 # NOTE: tikv-jemallocator and nix are in [dependencies] as optional; enabled
