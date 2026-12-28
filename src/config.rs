@@ -1,6 +1,6 @@
 //! Top-level application configuration.
 //!
-//! [`AppConfig`](crate::config::AppConfig) aggregates every config section, including feature config
+//! [`crate::config::AppConfig`] aggregates every config section, including feature config
 //! structs (`DlpConfig`, `McpConfig`, `PledgeConfig`, `TapConfig`,
 //! `PolicyConfig`). Because those feature modules import core types from
 //! `crate::models`, this aggregator must sit ABOVE both `models` and
