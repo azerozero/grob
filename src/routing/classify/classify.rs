@@ -1047,7 +1047,7 @@ mod tests {
         // Orphan the result: rename the tool_use id so find_tool_use returns None.
         if let MessageContent::Blocks(blocks) = &mut req.messages[1].content {
             if let Some(ContentBlock::Known(KnownContentBlock::ToolUse { id, .. })) =
-                blocks.get_mut(0)
+                blocks.first_mut()
             {
                 *id = "unrelated_id".to_string();
             }

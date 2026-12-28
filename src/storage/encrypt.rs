@@ -86,9 +86,14 @@ impl StorageCipher {
             key
         } else if key_path.exists() {
             crate::shared::secret_file::read(&key_path, KEY_LEN)?
-        } else {
-            anyhow::ensure!(!check.exists() && !has_encrypted_records(base)?, "encryption key missing for existing data; restore it instead of generating a replacement");
+        } else if !check.exists() && !has_encrypted_records(base)? {
             Self::generate_key(&key_path)?
+        } else {
+            // A concurrent opener may have persisted the key between the existence check
+            // and the data probe: the key is always persisted before the check file or
+            // any record, so re-reading it here closes that window.
+            anyhow::ensure!(key_path.exists(), "encryption key missing for existing data; restore it instead of generating a replacement");
+            crate::shared::secret_file::read(&key_path, KEY_LEN)?
         };
 
         anyhow::ensure!(
